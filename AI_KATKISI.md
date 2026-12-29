@@ -14,3 +14,4 @@ Kullanıcı daha sonra kalan kapsamın Codex tarafından tamamlanmasını istedi
 | Ek aşama | Codex katkısı | Öğrenci katkısı / inceleme durumu |
 |---|---|---|
 | 3 — Backend | Beş model, doğrulamalar, CRUD servisleri, filtreleme/sayfalama, favori/başvuru ilişkileri, durum geçişleri, optimistic concurrency, migration ve SQLite entegrasyon testleri | Kalan kapsamı tamamlama talebi kullanıcıya ait; yeni kod henüz kullanıcı tarafından incelenmedi. |
+| 4 — Öneriler | ML.NET metin özellikleri/kosinüs benzerliği, kural tabanlı karşılaştırma, açıklamalar ve sentetik testler | Yeni kod kullanıcı tarafından henüz incelenmedi. Gerçek öğrenci başarısı veya kabul tahmini iddiası yok. |

@@ -38,3 +38,7 @@ Yeni migration ilk sürümün kategorilerini korur; Staj/Burs/İş/Eğitim yaln�
 İlk test derlemesindeki xUnit2031 uyarısı, Assert.Single'ın koşul alan sürümü kullanılarak düzeltildi. Uzunluk testi yeni zorunlu Surum alanını da gönderir ve özellikle SQLite CHECK hata kodu 275'i doğrular. Böylece yanlış sebeple geçen bir test oluşmaz.
 
 Backend testleri: 31 başarılı, 0 başarısız. Release ve model/migration kontrolü commit öncesi çalıştırılır. DevExpress UI ve öneri motoru bu aşamanın kapsamı değildir.
+
+## 4 — ML.NET ve kural tabanlı öneriler
+
+İçerik benzerliği, şehir tercihi, aktif/henüz başvurulmamış aday filtreleri ve açıklanabilir puanlar uygulandı. Küçük sentetik benchmark ONERILER.md içinde sınırlamalarıyla kayıtlıdır. Yeniden kullanılan VBuffer tamponlarından kaynaklanan sıralama hatası testlerde yakalanıp kopyalama ile düzeltildi. Test sonucu: 36 başarılı, 0 başarısız. dotnet-ef kontrolündeki ilk `-c Release` kullanımı context adı anlamına geldiğinden `--configuration Release` olarak düzeltildi; şema/model uyumu geçti.

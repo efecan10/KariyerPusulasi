@@ -15,7 +15,7 @@ IKariyerOturumuFabrikasi her kullanım senaryosuna yeni oturum/DbContext verir. 
 
 ## Alanlar ve ilişkiler
 
-Beş ayrı tablo vardır; TPH kullanılmaz. Her varlık Kayit tabanından Guid Id ve Guid Surum alır. UI'nın gönderdiği sürüm önce servis tarafından, okuma-yazma arasındaki yarış da EF concurrency token koşuluyla denetlenir.
+Altı ayrı tablo vardır; TPH kullanılmaz. İlk beş iş modeline OgrenciHesaplari eklendi. Her varlık Kayit tabanından Guid Id ve Guid Surum alır. UI'nın gönderdiği sürüm önce servis tarafından, okuma-yazma arasındaki yarış da EF concurrency token koşuluyla denetlenir.
 
 | Varlık | Alanlar ve doğrulamalar | İlişki / benzersizlik |
 |---|---|---|
@@ -42,5 +42,13 @@ Fırsat filtreleri SQL'de birlikte uygulanır; Count ve Skip/Take kullanılır. 
 PDF, özel rapor DTO'larını DevExpress PrintingSystem ile aktarır. Teknik kimlikler, öğrenci numarası ve e-posta dışa verilmez; başvuru notları dahil olabilir. Boş sonuç/yanlış uzantı/yazma hatası bildirilir. Önce geçici dosya üretilir ve PDF imzası doğrulanır, sonra hedefe taşınır.
 
 Normal dosya `%LOCALAPPDATA%\KariyerPusulasi\kariyer.db`, demo ayrı `demo.db` dosyasıdır. Migrate kullanılır; EnsureCreated kullanılmaz. Eski Kategori örneğinden yükseltme mevcut kayıtları korur. SQLite şifrelenmez; tek Windows hesabında yerel kullanım hedeflenir.
+
+## Öğrenci oturumu ve Pusula AI
+
+OgrenciHesabi: unique/FK OgrenciId, Identity ParolaOzeti, HataliGirisSayisi, nullable KilitBitisUtc ve Surum alanlarını içerir. Öğrenci ile 1:0..1 ilişkilidir. Kayıtta öğrenci/hesap tek transaction'da eklenir; beş yanlış giriş 15 dakika kilit oluşturur. Açık parola saklanmaz.
+
+Program varsayılan olarak OgrenciAnaForm'u açar. Keşfet misafire açıktır; favori, başvuru ve profil işlemleri OgrenciHesapServisi'nin ürettiği OgrenciOturumu ile OgrenciPortalServisi üzerinden yürür. Öğrenci kimliği ekrandaki seçiciden alınmaz. Düzenleme/silmede kayıt sahibi doğrulanır. Eski AnaForm yalnızca --yonetim ile yerel katalog bakımı içindir; bu giriş sunucu yetkilendirmesi değildir ve Windows dosya izinlerinin yerini tutmaz.
+
+IKariyerAsistani, OllamaKariyerAsistani tarafından uygulanır. Yalnızca loopback HTTP kullanılır; /api/tags modelleri listeler, /api/chat NDJSON yanıtını akıtır. Yalnızca message.content gösterilir; thinking alanı gösterilmez. Sohbet bellektedir; iptal ve sayfa değişiminde istek durdurulur. Profil bağlamı isteğe bağlıdır ve ad/numara/e-posta/parola içermez. Cloud modelleri elenir, otomatik model indirme yapılmaz. Pusula AI sohbeti ve ML.NET içerik sıralaması ayrı işlevlerdir.
 
 Kaynaklar: [EF Core SQLite](https://learn.microsoft.com/en-us/ef/core/providers/sqlite), [SQLite sınırlamaları](https://learn.microsoft.com/en-us/ef/core/providers/sqlite/limitations), [DevExpress PDF](https://docs.devexpress.com/WindowsForms/DevExpress.XtraGrid.GridControl.ExportToPdf(System.String)).

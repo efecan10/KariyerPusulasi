@@ -6,7 +6,8 @@ using KariyerPusulasi.Domain;
 namespace KariyerPusulasi.WinForms;
 
 internal sealed record UygulamaServisleri(KategoriServisi Kategoriler, OgrenciServisi Ogrenciler,
-    FirsatServisi Firsatlar, EtkilesimServisi Etkilesimler, OneriServisi MlOnerileri, OneriServisi KuralOnerileri);
+    FirsatServisi Firsatlar, EtkilesimServisi Etkilesimler, OneriServisi MlOnerileri, OneriServisi KuralOnerileri,
+    IKariyerOturumuFabrikasi Fabrika, OgrenciHesapServisi Hesaplar, IKariyerAsistani Asistan);
 
 internal sealed partial class AnaForm : XtraForm
 {
@@ -32,7 +33,7 @@ internal sealed partial class AnaForm : XtraForm
     public AnaForm(UygulamaServisleri servis, bool demo = false)
     {
         _servis = servis;
-        Text = "KariyerPusulasi" + (demo ? " — Demo (örnek veriler)" : "");
+        Text = "KariyerPusulasi — Yerel katalog yönetimi" + (demo ? " (demo)" : "");
         ClientSize = new Size(1380, 860);
         MinimumSize = new Size(1080, 700);
         StartPosition = FormStartPosition.CenterScreen;

@@ -1,6 +1,6 @@
 # Gerçek kodun ER ve UML diyagramları
 
-Beş ayrı EF tablosu vardır. Her Surum alanı uygulama tarafından yenilenen Guid concurrency token'dır. FK silme davranışları Restrict'tir.
+Altı ayrı EF tablosu vardır. Her Surum alanı uygulama tarafından yenilenen Guid concurrency token'dır. FK silme davranışları Restrict'tir.
 
 ## ER
 
@@ -10,7 +10,16 @@ erDiagram
     Ogrenciler ||--o{ Favoriler : OgrenciId
     Firsatlar ||--o{ Favoriler : FirsatId
     Ogrenciler ||--o{ Basvurular : OgrenciId
+    Ogrenciler ||--o| OgrenciHesaplari : OgrenciId
     Firsatlar ||--o{ Basvurular : FirsatId
+    OgrenciHesaplari {
+        Guid Id PK
+        Guid Surum
+        Guid OgrenciId FK
+        string ParolaOzeti
+        int HataliGirisSayisi
+        DateTime KilitBitisUtc
+    }
     Kategoriler {
         Guid Id PK
         Guid Surum
@@ -73,6 +82,15 @@ classDiagram
     Kayit <|-- Firsat
     Kayit <|-- Favori
     Kayit <|-- BasvuruTakibi
+    Kayit <|-- OgrenciHesabi
+    OgrenciAnaForm --> OgrenciPortalServisi
+    OgrenciAnaForm --> OgrenciHesapServisi
+    OgrenciAnaForm --> IKariyerAsistani
+    OgrenciPortalServisi --> OgrenciOturumu
+    OgrenciHesapServisi --> IParolaDogrulayici
+    IParolaDogrulayici <|.. IdentityParolaDogrulayici
+    IKariyerAsistani <|.. OllamaKariyerAsistani
+    OllamaKariyerAsistani --> HttpClient
     class Kayit {
         +Guid Id
         +Guid Surum

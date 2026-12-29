@@ -249,6 +249,23 @@ public sealed class KariyerTests : IDisposable
     }
 
     [Fact]
+    public async Task Firsat_detayi_tam_icerigi_ve_yalnizca_secilen_ogrencinin_bayraklarini_verir()
+    {
+        await HazirlaAsync();
+        var ogrenci = await OgrenciEkleAsync();
+        var girdi = await GirdiAsync();
+        var firsat = await Firsatlar.EkleAsync(girdi);
+        await Etkilesimler.FavoriEkleAsync(ogrenci.Id, firsat.Id);
+        var kendi = await Firsatlar.GetirAsync(firsat.Id, ogrenci.Id);
+        var misafir = await Firsatlar.GetirAsync(firsat.Id);
+        Assert.True(kendi.FavoriMi);
+        Assert.False(misafir.FavoriMi);
+        Assert.Equal(girdi.Aciklama, kendi.Aciklama);
+        Assert.Equal(girdi.KaynakBaglantisi, kendi.KaynakBaglantisi);
+        await Assert.ThrowsAsync<KayitBulunamadiException>(() => Firsatlar.GetirAsync(Guid.NewGuid()));
+    }
+
+    [Fact]
     public async Task Veritabani_dogrudan_gecersiz_yabanci_anahtari_reddeder()
     {
         await HazirlaAsync();

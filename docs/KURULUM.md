@@ -13,6 +13,8 @@ Kontrol tarihi: 29 Aralık 2026. Mevcut proje klasörleri değiştirilmedi; yeni
 | DevExpress | 26.2.3 WinForms/Printing yerel DLL referanslarıyla derlendi ve çalıştırıldı. About bildirimi deneme sürümü ve 24 Ocak 2027 bitişini gösterdi. Kullanıcı deneme sürümünü kabul etti. PDF'de değerlendirme filigranı vardır; lisans/bildirim davranışı değiştirilmedi, lisans dosyaları okunmadı/kopyalanmadı. |
 | EF Core | Microsoft.EntityFrameworkCore.Sqlite ve Design 10.0.16; dotnet-ef 10.0.16 yerel araç bildiriminde sabitlenmiştir. Paket lock dosyaları sürüm kontrolündedir. |
 | ML.NET | Microsoft.ML 6.0.0; yerel metin özellikleri ve kosinüs benzerliği. |
-| Testler | 36 backend/öneri + 5 Windows/PDF testi geçti. Windows test projesinde DevExpress yerel DLL'leri ve yalnızca test için PdfPig 0.1.16 gerekir. Backend projesi DevExpress bağımlılığı taşımaz. |
+| Testler | 45 backend/öneri/hesap/Ollama + 8 Windows/PDF testi geçti. Windows test projesinde DevExpress yerel DLL'leri ve yalnızca test için PdfPig 0.1.16 gerekir. Backend projesi DevExpress bağımlılığı taşımaz. |
 
 Yerel SDK edinme ve yol çözümlemesi için [Microsoft kurulum belgesi](https://learn.microsoft.com/en-us/dotnet/core/install/windows) ve [global.json belgesi](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json) esas alınmıştır. İlk SDK komutunda .NET'in standart ilk çalıştırma adımları (geliştirme sertifikası/telemetri bildirimi) görülebilir; proje ASP.NET kullanmaz. Makine/genel SDK ayarlarına elle değişiklik yapılmadı.
+
+Ollama yerel 127.0.0.1:11434 adresinde kullanılır. Kurulu Qwen3 ve Qwen2.5 modelleri listelenir; otomatik model indirilmez. Microsoft.Extensions.Identity.Core 10.0.16 parola özeti için kullanılır.

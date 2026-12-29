@@ -5,6 +5,9 @@ using DevExpress.XtraTab;
 using KariyerPusulasi.Infrastructure;
 using KariyerPusulasi.WinForms;
 using Microsoft.EntityFrameworkCore;
+using KariyerPusulasi.Application;
+using DevExpress.XtraEditors;
+using System.Runtime.CompilerServices;
 
 namespace KariyerPusulasi.WinForms.Tests;
 
@@ -50,6 +53,25 @@ public sealed class WindowsTests
         Assert.False(firsatlar.Gorunum.Columns["Surum"].Visible);
         Assert.Equal(2, (await servis.Ogrenciler.ListeleAsync()).Count);
         Assert.Equal(4, (await servis.Kategoriler.ListeleAsync()).Count);
+    });
+
+    [Fact]
+    public Task Ornek_firsatlar_normal_katalogda_tekrarlanmaz_ve_ogrenci_olusturmaz() => StaAsync(async () =>
+    {
+        using var alan = new GeciciAlan();
+        var options = SqliteBaglantisi.Secenekler(Path.Combine(alan.Dizin, "ornekler.db"));
+        await using (var db = new KariyerDbContext(options)) await db.Database.MigrateAsync();
+        var servis = Program.ServisleriOlustur(options);
+        var kategori = (await servis.Kategoriler.ListeleAsync()).First();
+        var mevcut = await servis.Firsatlar.EkleAsync(new(kategori.Id, "Korunacak ilan", "Yerel kurum", "Ankara", "Mevcut katalog kaydı",
+            DateOnly.FromDateTime(DateTime.Today).AddDays(60), "https://example.org/mevcut"));
+        Assert.Equal(8, (await DemoVerisi.FirsatlariEkleAsync(servis)).Count);
+        Assert.Empty(await DemoVerisi.FirsatlariEkleAsync(servis));
+        var sonuc = await servis.Firsatlar.AraAsync(new(Gorunum: FirsatGorunumu.Tum, SayfaBoyutu: 200));
+        Assert.Equal(9, sonuc.Toplam);
+        Assert.Contains(sonuc.Kayitlar, x => x.Id == mevcut.Id && x.Aciklama == "Mevcut katalog kaydı");
+        Assert.All(sonuc.Kayitlar.Where(x => x.Id != mevcut.Id), x => Assert.Contains("Gerçek ilan değildir", x.Aciklama));
+        Assert.Empty(await servis.Ogrenciler.ListeleAsync());
     });
 
     [Fact]
@@ -107,6 +129,74 @@ public sealed class WindowsTests
         await kapandi.Task.WaitAsync(TimeSpan.FromSeconds(30));
         Assert.Contains(await servis.Kategoriler.ListeleAsync(), x => x.Ad == "Gönüllülük");
     });
+
+    [Fact]
+    public Task Ogrenci_kartlari_arama_ve_kendi_favorileri_calismali() => StaAsync(async () =>
+    {
+        using var alan = new GeciciAlan();
+        var options = SqliteBaglantisi.Secenekler(Path.Combine(alan.Dizin, "ogrenci.db"));
+        await using (var db = new KariyerDbContext(options)) await db.Database.MigrateAsync();
+        var servis = Program.ServisleriOlustur(options, demo: true);
+        await DemoVerisi.HazirlaAsync(servis);
+        var oturum = await servis.Hesaplar.DemoGirisiAsync();
+        using var form = new OgrenciAnaForm(servis, oturum, true);
+        form.Show();
+        await BekleAsync(() => !form.Yukleniyor && form.GosterilenFirsatlar.Count == 8);
+        var hesapDugmesi = Assert.Single(AltKontroller(form).OfType<SimpleButton>(), x => x.Text == "Çıkış yap");
+        Assert.True(hesapDugmesi.Height >= 30 && hesapDugmesi.Bottom <= hesapDugmesi.Parent!.ClientSize.Height,
+            "Hesap düğmesi başlık alanında tam görünmelidir.");
+        var ekranBasligi = Assert.Single(AltKontroller(form).OfType<Label>(), x => x.Text == "Fırsatları keşfet");
+        Assert.True(ekranBasligi.Right <= hesapDugmesi.Parent!.Left, "Başlık hesap düğmesinin üzerine taşmamalıdır.");
+        Assert.DoesNotContain(AltKontroller(form).OfType<SimpleButton>(), x => x.Text is "Öğrenci ekle" or "Fırsat ekle" or "Kategori ekle");
+        var arama = Assert.Single(AltKontroller(form).OfType<TextEdit>(), x => x.Name == "kesfet-arama");
+        arama.Text = "csharp";
+        Assert.Single(AltKontroller(form).OfType<SimpleButton>(), x => x.Text == "Fırsat ara").PerformClick();
+        await BekleAsync(() => !form.Yukleniyor && form.GosterilenFirsatlar.Count == 3);
+        Assert.Single(AltKontroller(form).OfType<SimpleButton>(), x => x.Text == "Favorilerim").PerformClick();
+        await BekleAsync(() => !form.Yukleniyor && form.GosterilenFirsatlar.Count == 1);
+        Assert.True(form.GosterilenFirsatlar[0].FavoriMi);
+        form.Close();
+    });
+
+    [Fact]
+    public Task Pusula_ai_ekrani_yanit_akisini_gosterir() => StaAsync(async () =>
+    {
+        using var alan = new GeciciAlan();
+        var options = SqliteBaglantisi.Secenekler(Path.Combine(alan.Dizin, "ai.db"));
+        await using (var db = new KariyerDbContext(options)) await db.Database.MigrateAsync();
+        var servis = Program.ServisleriOlustur(options) with { Asistan = new TestAsistani() };
+        using var form = new OgrenciAnaForm(servis);
+        form.Show();
+        await BekleAsync(() => !form.Yukleniyor && AltKontroller(form).Any(x => x.Name == "kesfet-arama"));
+        Assert.Single(AltKontroller(form).OfType<SimpleButton>(), x => x.Text == "Pusula AI").PerformClick();
+        await BekleAsync(() => !form.Yukleniyor && AltKontroller(form).Any(x => x.Name == "pusula-ai-soru"));
+        Assert.Single(AltKontroller(form).OfType<MemoEdit>(), x => x.Name == "pusula-ai-soru").Text = "Staj planı hazırla";
+        Assert.Single(AltKontroller(form).OfType<SimpleButton>(), x => x.Text == "Gönder").PerformClick();
+        await BekleAsync(() => AltKontroller(form).OfType<RichTextBox>().Any(x => x.Text.Contains("Örnek kariyer yanıtı.")));
+        form.Close();
+    });
+
+    private static IEnumerable<Control> AltKontroller(Control kontrol)
+    {
+        foreach (Control alt in kontrol.Controls)
+        {
+            yield return alt;
+            foreach (var cocuk in AltKontroller(alt)) yield return cocuk;
+        }
+    }
+    private static async Task BekleAsync(Func<bool> kosul)
+    {
+        for (var deneme = 0; deneme < 800; deneme++) { if (kosul()) return; await Task.Delay(25); }
+        Assert.True(kosul(), "Beklenen öğrenci ekranı durumu oluşmadı.");
+    }
+    private sealed class TestAsistani : IKariyerAsistani
+    {
+        public Task<IReadOnlyList<YerelModel>> ModellerAsync(CancellationToken ct = default) => Task.FromResult<IReadOnlyList<YerelModel>>([new("test-local")]);
+        public async IAsyncEnumerable<string> YanitlaAsync(string model, IReadOnlyList<SohbetMesaji> mesajlar, AsistanBaglami? baglam = null, [EnumeratorCancellation] CancellationToken ct = default)
+        {
+            await Task.Delay(1, ct); yield return "Örnek kariyer yanıtı.";
+        }
+    }
 
     [Fact]
     public Task Pdf_bos_sonucu_ve_yanlis_uzantiyi_reddeder() => StaAsync(() =>

@@ -7,6 +7,17 @@ public sealed class FirsatServisi(IKariyerOturumuFabrikasi fabrika, TimeProvider
     private readonly TimeProvider _saat = saat ?? TimeProvider.System;
     private DateOnly Bugun => DateOnly.FromDateTime(_saat.GetLocalNow().DateTime);
 
+    public async Task<FirsatSatiri> GetirAsync(Guid id, Guid? ogrenciId = null, CancellationToken ct = default)
+    {
+        await using var oturum = Fabrika.Ac();
+        var firsat = await BulAsync<Firsat>(oturum, id, ct);
+        var kategori = await BulAsync<Kategori>(oturum, firsat.KategoriId, ct);
+        var favori = ogrenciId.HasValue && await oturum.IlkAsync<Favori>(x => x.OgrenciId == ogrenciId && x.FirsatId == id, ct) is not null;
+        var basvuru = ogrenciId.HasValue && await oturum.IlkAsync<BasvuruTakibi>(x => x.OgrenciId == ogrenciId && x.FirsatId == id, ct) is not null;
+        return new(firsat.Id, firsat.Surum, firsat.KategoriId, kategori.Ad, firsat.Baslik, firsat.Kurum, firsat.Sehir,
+            firsat.Aciklama, firsat.SonBasvuruTarihi, firsat.KaynakBaglantisi, favori, basvuru);
+    }
+
     public async Task<Sayfa<FirsatSatiri>> AraAsync(FirsatFiltresi filtre, CancellationToken ct = default)
     {
         if (filtre.SayfaNo < 1 || filtre.SayfaNo > 100000 || filtre.SayfaBoyutu is < 1 or > 200)

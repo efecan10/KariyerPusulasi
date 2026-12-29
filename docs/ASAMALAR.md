@@ -67,3 +67,17 @@ Kullanıcı önceki ekranın yönetim paneli olduğunu ve öğrencilerin fırsat
 Pusula AI — Kariyer Danışmanı için yerel Ollama istemcisi eklendi: model listesi, akış halinde yanıt, iptal, hata mesajları, yalnızca loopback adresi ve kimlik/parola içermeyen isteğe bağlı profil bağlamı. Hiç model indirilmedi. Kurulu qwen3:4b-instruct-2507-q4_K_M ve qwen2.5:3b bulundu; Qwen3'e yalnızca genel bir staj sorusu gönderilip Türkçe yanıt alındı. Gerçek kullanıcı profili veya hesap bilgisi gönderilmedi.
 
 Backend testi: 44 başarılı, 0 başarısız. Yeni testler kayıt/giriş/özet, tekrar kayıtta atomiklik, geçici kilit, parola değiştirme, oturum kapanışı/sahiplik ve Ollama akış/hata/rol/yerel model kurallarını kapsar. Bu aşama öğrenci arayüzü tamamlandı iddiası taşımaz; arayüz takip eden aşamadadır.
+
+## 7 — Öğrenci portalı, Pusula AI ve 1.1 teslimi
+
+Kullanıcının öğrenci odaklı Windows uygulaması isteği doğrultusunda yeni varsayılan portal tamamlandı: Keşfet/kartlar/filtreler, fırsat detayı, kayıt/giriş, kendi favori ve başvuruları, profil, ML.NET önerileri, PDF ve yerel Ollama kullanan Pusula AI. Eski yönetim ekranı --yonetim ile korunur. Kaynakta başvur yalnızca bağlantıyı açar; otomatik kurum başvurusu veya canlı ilan akışı yoktur.
+
+Kullanıcının son isteğiyle normal kataloğa 8 hayali fırsat ekleme komutu getirildi. Öğrenci hesabı oluşturulmaz; kaynak bağlantısından tekrar kontrol edilir, mevcut kayıtlar korunur. Örnek olduğu kart ve açıklamada açıkça belirtilir. Ayrı demo.db davranışı da korunmuştur.
+
+Düzeltmeler: soğuk ekran başlangıcında 5 saniyelik test beklemesi yetersiz kaldığından 20 saniyeye yükseltildi. DevExpress deneme About bildirimi bir koşuda AI ekran testini engelledi; standart Close ile kapatılıp testler yeniden çalıştırıldı. Lisans davranışı değiştirilmedi. Görsel incelemede üst hesap düğmesi daralıyordu; yeniden boyutlandırma olayında koordinat vermek yerine sağa yerleşen FlowLayoutPanel kullanıldı ve görünür yükseklik kontrolü eklendi. Kartlarda örnek ilanların “Başvurular açık” şeklinde görünmesi “Örnek fırsat” olarak düzeltildi.
+
+Release derlemesi 0 hata ve 0 uyarı. Son kontrol 45 backend + 8 Windows/PDF olmak üzere 53 testtir. Windows testleri gerçek SQLite/STA döngüsünde kart araması, kendi favorileri, AI akışı ve örneklerin tekrar eklenmemesi/mevcut verilerin korunmasını sınar. AI arayüz testi kontrollü test istemcisini kullanır; kurulu Ollama ile genel bir staj sorusunun Türkçe yanıtı ayrıca önceki aşamada doğrulanmıştır. Gerçek öğrenci verisi modele gönderilmedi. Hesap arayüzüne otomasyonla kimlik bilgisi girilmedi.
+
+1.1.0 çalıştırılabilir dağıtımı kaynak deposunun dışında ayrı outputs klasörüne yayınlanır; DLL'ler EXE'nin yanında tutulmalıdır. DevExpress deneme bildirimi ve PDF değerlendirme filigranı korunur. Kod/test/belge üretiminde AI katkısı AI_KATKISI.md içinde açıkça belirtilir.
+
+Son görsel kontrolde başlık etiketinin hesap düğmesinin üzerine büyüyebildiği görüldü. Başlığın genişliği hesap paneline göre sınırlandı; panel öne alındı. Ekran testine örtüşmeme kontrolü eklendi. Yeni öğrenci ekranı görüntüleri kaydedilmedi; README'de bulunmayan görüntü bağlantıları bırakılmadı.

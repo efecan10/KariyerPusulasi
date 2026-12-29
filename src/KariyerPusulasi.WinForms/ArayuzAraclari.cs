@@ -60,7 +60,7 @@ internal static class ArayuzAraclari
     public static void HataGoster(IWin32Window sahip, Exception hata)
     {
         var mesaj = hata is ArgumentException or TekrarKayitException or KayitBulunamadiException or
-            BagliKayitException or EszamanlilikException or VeriErisimException
+            BagliKayitException or EszamanlilikException or VeriErisimException or GirisReddedildiException or KariyerAsistaniException
             ? hata.Message
             : hata is IOException or UnauthorizedAccessException
                 ? "Dosya işlemi tamamlanamadı. Dosya iznini, disk alanını ve dosyanın başka bir uygulamada açık olup olmadığını kontrol edin."

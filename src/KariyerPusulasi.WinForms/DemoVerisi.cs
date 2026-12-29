@@ -15,6 +15,14 @@ internal static class DemoVerisi
         if (!ogrenciler.Any(x => x.OgrenciNo == "DEMO-002"))
             await servis.Ogrenciler.EkleAsync(new("DEMO-002", "Deneme Öğrenci", "Grafik Tasarım", 3,
                 IlgiAlanlari: "grafik tipografi illüstrasyon", TercihSehir: "Uzaktan"));
+        var kayitlar = await FirsatlariEkleAsync(servis);
+        await servis.Etkilesimler.FavoriEkleAsync(ogrenci.Id, kayitlar[0].Id);
+        await servis.Etkilesimler.BasvuruEkleAsync(ogrenci.Id, kayitlar[7].Id);
+    }
+
+    // Normal kataloğa da açık kullanıcı isteğiyle eklenebilir; öğrenci/hesap oluşturmaz.
+    public static async Task<IReadOnlyList<KariyerPusulasi.Domain.Firsat>> FirsatlariEkleAsync(UygulamaServisleri servis)
+    {
         var kategoriler = (await servis.Kategoriler.ListeleAsync()).ToDictionary(x => x.Ad, x => x.Id);
         var ornekler = new[]
         {
@@ -31,10 +39,13 @@ internal static class DemoVerisi
         for (var i = 0; i < ornekler.Length; i++)
         {
             var x = ornekler[i];
-            kayitlar.Add(await servis.Firsatlar.EkleAsync(new(kategoriler[x.Item1], x.Item2, x.Item3, x.Item4, x.Item5,
+            var baglanti = $"https://example.org/kariyer-demo/{i + 1}";
+            await using var oturum = servis.Fabrika.Ac();
+            if (await oturum.IlkAsync<KariyerPusulasi.Domain.Firsat>(f => f.KaynakBaglantisi == baglanti) is not null) continue;
+            kayitlar.Add(await servis.Firsatlar.EkleAsync(new(kategoriler[x.Item1], x.Item2, x.Item3, x.Item4,
+                "ÖRNEK KAYIT — Gerçek ilan değildir; başvuru kabul edilmez. " + x.Item5,
                 DateOnly.FromDateTime(DateTime.Today).AddDays(x.Item6), $"https://example.org/kariyer-demo/{i + 1}")));
         }
-        await servis.Etkilesimler.FavoriEkleAsync(ogrenci.Id, kayitlar[0].Id);
-        await servis.Etkilesimler.BasvuruEkleAsync(ogrenci.Id, kayitlar[7].Id);
+        return kayitlar;
     }
 }

@@ -59,3 +59,11 @@ Düzeltmeler:
 - Computer Use aracının sahipli düzenleme penceresinde tıklama/odak sınırlaması nedeniyle elle kategori kaydetme kontrolü tamamlanmış sayılmadı. Aynı formun Kaydet düğmesi otomatik STA testinde gerçek servise/SQLite'a bağlanarak doğrulandı. Bu sınır gizlenmedi.
 
 Yerel DevExpress 26.2.3 deneme sürümünün bildirimi 24 Ocak 2027 bitişini gösterdi. Kullanıcı deneme sürümünü kabul etti. PDF'de üreticinin değerlendirme filigranı korunmuştur; kaldırılmadı. Örnek PDF yalnızca sentetik test verileridir ve repo dışındadır. Son PDF Poppler ile görsele çevrilip ilk/son sayfa kontrol edildi; metin kesilmesi giderildi. Ekran görüntüsü yalnızca hayali demo verisidir.
+
+## 6 — Öğrenci odaklı ürün düzeltmesinin altyapısı
+
+Kullanıcı önceki ekranın yönetim paneli olduğunu ve öğrencilerin fırsat arayacağı bir Windows uygulaması istediğini açıkladı. Varsayılan öğrenci arayüzü için hesap/oturum ve kendi verilerine erişim servisleri eklendi. Microsoft Identity PasswordHasher kullanılır; açık parola saklanmaz. Beş hatalı giriş 15 dakikalık kilit oluşturur. Kayıt işlemi öğrenci ve hesap kaydını tek transaction'da yazar. Başka öğrencinin favori/başvurusuna erişim reddedilir.
+
+Pusula AI — Kariyer Danışmanı için yerel Ollama istemcisi eklendi: model listesi, akış halinde yanıt, iptal, hata mesajları, yalnızca loopback adresi ve kimlik/parola içermeyen isteğe bağlı profil bağlamı. Hiç model indirilmedi. Kurulu qwen3:4b-instruct-2507-q4_K_M ve qwen2.5:3b bulundu; Qwen3'e yalnızca genel bir staj sorusu gönderilip Türkçe yanıt alındı. Gerçek kullanıcı profili veya hesap bilgisi gönderilmedi.
+
+Backend testi: 44 başarılı, 0 başarısız. Yeni testler kayıt/giriş/özet, tekrar kayıtta atomiklik, geçici kilit, parola değiştirme, oturum kapanışı/sahiplik ve Ollama akış/hata/rol/yerel model kurallarını kapsar. Bu aşama öğrenci arayüzü tamamlandı iddiası taşımaz; arayüz takip eden aşamadadır.

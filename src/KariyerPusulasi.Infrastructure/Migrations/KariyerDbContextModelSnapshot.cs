@@ -255,6 +255,41 @@ namespace KariyerPusulasi.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("KariyerPusulasi.Domain.OgrenciHesabi", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("HataliGirisSayisi")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("KilitBitisUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("OgrenciId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ParolaOzeti")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("Surum")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OgrenciId")
+                        .IsUnique();
+
+                    b.ToTable("OgrenciHesaplari", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Hesap_Alanlar", "length(ParolaOzeti) BETWEEN 1 AND 1000 AND HataliGirisSayisi >= 0");
+                        });
+                });
+
             modelBuilder.Entity("KariyerPusulasi.Domain.BasvuruTakibi", b =>
                 {
                     b.HasOne("KariyerPusulasi.Domain.Firsat", null)
@@ -290,6 +325,15 @@ namespace KariyerPusulasi.Infrastructure.Migrations
                     b.HasOne("KariyerPusulasi.Domain.Kategori", null)
                         .WithMany()
                         .HasForeignKey("KategoriId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("KariyerPusulasi.Domain.OgrenciHesabi", b =>
+                {
+                    b.HasOne("KariyerPusulasi.Domain.Ogrenci", null)
+                        .WithMany()
+                        .HasForeignKey("OgrenciId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

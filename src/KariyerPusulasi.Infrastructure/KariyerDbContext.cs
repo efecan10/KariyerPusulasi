@@ -11,9 +11,16 @@ public sealed class KariyerDbContext(DbContextOptions<KariyerDbContext> options)
     public DbSet<Firsat> Firsatlar => Set<Firsat>();
     public DbSet<Favori> Favoriler => Set<Favori>();
     public DbSet<BasvuruTakibi> Basvurular => Set<BasvuruTakibi>();
+    public DbSet<OgrenciHesabi> OgrenciHesaplari => Set<OgrenciHesabi>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var hesap = Temel<OgrenciHesabi>(modelBuilder, "OgrenciHesaplari");
+        hesap.Property(x => x.ParolaOzeti).IsRequired().HasMaxLength(1000);
+        hesap.HasIndex(x => x.OgrenciId).IsUnique();
+        hesap.HasOne<Ogrenci>().WithMany().HasForeignKey(x => x.OgrenciId).OnDelete(DeleteBehavior.Restrict);
+        hesap.ToTable("OgrenciHesaplari", table => table.HasCheckConstraint("CK_Hesap_Alanlar", "length(ParolaOzeti) BETWEEN 1 AND 1000 AND HataliGirisSayisi >= 0"));
+
         var kategori = Temel<Kategori>(modelBuilder, "Kategoriler");
         kategori.ToTable("Kategoriler", table =>
         {

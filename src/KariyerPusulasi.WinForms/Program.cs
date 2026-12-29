@@ -1,3 +1,7 @@
+using KariyerPusulasi.Application;
+using KariyerPusulasi.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+
 namespace KariyerPusulasi.WinForms;
 
 static class Program
@@ -11,6 +15,18 @@ static class Program
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        Application.Run(new Form1());
+        try
+        {
+            var options = SqliteBaglantisi.Secenekler(SqliteBaglantisi.VarsayilanDosya);
+            using (var db = new KariyerDbContext(options))
+                db.Database.Migrate();
+            var servis = new KategoriServisi(new SqliteKategoriDeposu(options));
+            System.Windows.Forms.Application.Run(new KategoriForm(servis));
+        }
+        catch (Exception)
+        {
+            MessageBox.Show("Uygulama başlatılamadı. Yerel veri klasörünün yazılabilir olduğunu ve veritabanının kullanılabilir olduğunu kontrol edin.",
+                "KariyerPusulasi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }    
 }

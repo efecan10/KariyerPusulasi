@@ -2,7 +2,7 @@ using System.Text;
 
 namespace KariyerPusulasi.Domain;
 
-public sealed class Kategori
+public sealed class Kategori : Kayit
 {
     public const int AdAzamiUzunluk = 50;
 
@@ -10,11 +10,9 @@ public sealed class Kategori
 
     public Kategori(string ad)
     {
-        Id = Guid.NewGuid();
         AdDegistir(ad);
     }
 
-    public Guid Id { get; private set; }
     public string Ad { get; private set; } = string.Empty;
     public string NormalizeAd { get; private set; } = string.Empty;
 
@@ -27,6 +25,7 @@ public sealed class Kategori
 
         Ad = temizAd;
         NormalizeAd = AnahtarOlustur(temizAd);
+        Degisti();
     }
 
     // Türkçe i/ı/İ/I arama ve tekrar kontrolünde aynı kabul edilir.

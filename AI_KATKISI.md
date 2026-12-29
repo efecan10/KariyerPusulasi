@@ -8,3 +8,9 @@ Bu proje Efecan Ön al ile OpenAI Codex'in aşamalı iş birliğiyle geliştiril
 | 2 | Kategori varlığı, örnek servis/depo, EF Core SQLite migration, WinForms bağlantı ekranı, testler, yerel SDK betiği ve model/yol haritası belgeleri | Kullanıcı yerel .NET 10 SDK kurulumunu ve kendi hesabında özel repo oluşturulmasını seçti. Örnek kod ve testler henüz kullanıcı tarafından incelenmedi; diğer modeller kullanıcı katkısına bırakıldı. |
 
 Kod üretimi, doğrulama ve düzeltmeler gerçek Git commitleriyle izlenir. Yapılmamış test veya öğrenci katkısı yapılmış gibi yazılmaz. Sonraki aşamalarda öğrenci kendi tasarım kararlarını, yazdığı kodu ve test sonuçlarını bu tabloya eklemelidir.
+
+Kullanıcı daha sonra kalan kapsamın Codex tarafından tamamlanmasını istedi. Bu noktadan sonraki uygulama kodu, testler ve teknik belgeler Codex tarafından üretildi; öğrenci tarafından yazılmış gibi sunulmaz. Kullanıcı ürün kapsamını ve tamamlanma talebini sağladı.
+
+| Ek aşama | Codex katkısı | Öğrenci katkısı / inceleme durumu |
+|---|---|---|
+| 3 — Backend | Beş model, doğrulamalar, CRUD servisleri, filtreleme/sayfalama, favori/başvuru ilişkileri, durum geçişleri, optimistic concurrency, migration ve SQLite entegrasyon testleri | Kalan kapsamı tamamlama talebi kullanıcıya ait; yeni kod henüz kullanıcı tarafından incelenmedi. |

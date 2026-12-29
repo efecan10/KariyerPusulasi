@@ -28,3 +28,13 @@ Düzeltmeler ve sınırlar:
 4. Gizli pencerede MainWindowTitle/FindWindow tabanlı smoke denemeleri formu bulamadı; yalnızca uygulamanın süreç kimliğiyle pencere sayımı formun açıldığını doğruladı. Bu, etkileşimli UI testi yerine geçmez.
 
 Tam CRUD, öğrenci/fırsat/favori/başvuru modelleri, filtreleme ve DevExpress entegrasyonu bu aşamada uygulanmadı. Kullanıcının katkısıyla sonraki aşamalara bırakıldı.
+
+## 3 — Kullanıcının kalan kapsamı tamamlama talebi sonrası backend
+
+Öğrenci, Fırsat, Favori ve BaşvuruTakibi; Kategori/Öğrenci/Fırsat CRUD; birleşik SQL filtreleri ve sayfalama; favori ekleme/kaldırma; başvuru durum geçişleri ve CRUD uygulandı. Her kullanım senaryosu bir oturum açıp tek SaveChanges işlemiyle tamamlanır. GUID sürüm alanı stale ekran ve eşzamanlı yazma kontrolü sağlar. FK Restrict ve unique indeksler gerçek SQLite dosyalarında doğrulandı.
+
+Yeni migration ilk sürümün kategorilerini korur; Staj/Burs/İş/Eğitim yalnızca mevcut değilse eklenir. Kullanıcının önceden eklediği Staj aynı kimlikle korunur. Geriye dönük upgrade testi eklendi.
+
+İlk test derlemesindeki xUnit2031 uyarısı, Assert.Single'ın koşul alan sürümü kullanılarak düzeltildi. Uzunluk testi yeni zorunlu Surum alanını da gönderir ve özellikle SQLite CHECK hata kodu 275'i doğrular. Böylece yanlış sebeple geçen bir test oluşmaz.
+
+Backend testleri: 31 başarılı, 0 başarısız. Release ve model/migration kontrolü commit öncesi çalıştırılır. DevExpress UI ve öneri motoru bu aşamanın kapsamı değildir.

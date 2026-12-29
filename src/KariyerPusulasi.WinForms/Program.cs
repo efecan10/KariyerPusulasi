@@ -20,7 +20,7 @@ static class Program
             var options = SqliteBaglantisi.Secenekler(SqliteBaglantisi.VarsayilanDosya);
             using (var db = new KariyerDbContext(options))
                 db.Database.Migrate();
-            var servis = new KategoriServisi(new SqliteKategoriDeposu(options));
+            var servis = new KategoriServisi(new SqliteKariyerOturumuFabrikasi(options));
             System.Windows.Forms.Application.Run(new KategoriForm(servis));
         }
         catch (Exception)

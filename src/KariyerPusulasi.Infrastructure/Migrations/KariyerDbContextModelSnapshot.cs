@@ -17,6 +17,150 @@ namespace KariyerPusulasi.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("KariyerPusulasi.Domain.BasvuruTakibi", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("BasvuruTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Durum")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("FirsatId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("GuncellenmeZamaniUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notlar")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("OgrenciId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("Surum")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FirsatId");
+
+                    b.HasIndex("OgrenciId", "FirsatId")
+                        .IsUnique();
+
+                    b.ToTable("Basvurular", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Basvuru_Durum", "Durum BETWEEN 0 AND 5");
+
+                            t.HasCheckConstraint("CK_Basvuru_Not", "length(Notlar) <= 2000");
+
+                            t.HasCheckConstraint("CK_Basvuru_Tarih", "Durum NOT IN (1,2,3,4) OR BasvuruTarihi IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("KariyerPusulasi.Domain.Favori", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("EklenmeZamaniUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("FirsatId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("OgrenciId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("Surum")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FirsatId");
+
+                    b.HasIndex("OgrenciId", "FirsatId")
+                        .IsUnique();
+
+                    b.ToTable("Favoriler", (string)null);
+                });
+
+            modelBuilder.Entity("KariyerPusulasi.Domain.Firsat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Aciklama")
+                        .IsRequired()
+                        .HasMaxLength(5000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AramaMetni")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Baslik")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("KategoriId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("KaynakBaglantisi")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kurum")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NormalizeKurum")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NormalizeSehir")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Sehir")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("SonBasvuruTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("Surum")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KaynakBaglantisi")
+                        .IsUnique();
+
+                    b.HasIndex("SonBasvuruTarihi");
+
+                    b.HasIndex("KategoriId", "SonBasvuruTarihi");
+
+                    b.ToTable("Firsatlar", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Firsat_Alanlar", "length(trim(Baslik)) BETWEEN 1 AND 150 AND length(trim(Kurum)) BETWEEN 1 AND 150 AND length(trim(Sehir)) BETWEEN 1 AND 100 AND length(trim(Aciklama)) BETWEEN 1 AND 5000 AND length(KaynakBaglantisi) BETWEEN 1 AND 2048");
+                        });
+                });
+
             modelBuilder.Entity("KariyerPusulasi.Domain.Kategori", b =>
                 {
                     b.Property<Guid>("Id")
@@ -33,6 +177,10 @@ namespace KariyerPusulasi.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid>("Surum")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizeAd")
@@ -44,6 +192,106 @@ namespace KariyerPusulasi.Infrastructure.Migrations
 
                             t.HasCheckConstraint("CK_Kategori_NormalizeAd", "length(NormalizeAd) BETWEEN 1 AND 50");
                         });
+                });
+
+            modelBuilder.Entity("KariyerPusulasi.Domain.Ogrenci", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AdSoyad")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Bolum")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Eposta")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("IlgiAlanlari")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NormalizeOgrenciNo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OgrenciNo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Sinif")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("Surum")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TercihSehir")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizeOgrenciNo")
+                        .IsUnique();
+
+                    b.ToTable("Ogrenciler", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Ogrenci_Alanlar", "length(trim(OgrenciNo)) BETWEEN 1 AND 30 AND length(trim(AdSoyad)) BETWEEN 1 AND 100 AND length(trim(Bolum)) BETWEEN 1 AND 100 AND length(Eposta) <= 254 AND length(IlgiAlanlari) <= 1000 AND length(TercihSehir) <= 100");
+
+                            t.HasCheckConstraint("CK_Ogrenci_Sinif", "Sinif BETWEEN 1 AND 6");
+                        });
+                });
+
+            modelBuilder.Entity("KariyerPusulasi.Domain.BasvuruTakibi", b =>
+                {
+                    b.HasOne("KariyerPusulasi.Domain.Firsat", null)
+                        .WithMany()
+                        .HasForeignKey("FirsatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("KariyerPusulasi.Domain.Ogrenci", null)
+                        .WithMany()
+                        .HasForeignKey("OgrenciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("KariyerPusulasi.Domain.Favori", b =>
+                {
+                    b.HasOne("KariyerPusulasi.Domain.Firsat", null)
+                        .WithMany()
+                        .HasForeignKey("FirsatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("KariyerPusulasi.Domain.Ogrenci", null)
+                        .WithMany()
+                        .HasForeignKey("OgrenciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("KariyerPusulasi.Domain.Firsat", b =>
+                {
+                    b.HasOne("KariyerPusulasi.Domain.Kategori", null)
+                        .WithMany()
+                        .HasForeignKey("KategoriId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

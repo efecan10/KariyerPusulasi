@@ -34,30 +34,30 @@ public sealed class KategoriTests : IDisposable
     public async Task Kayit_yeni_baglantida_kalici_ve_migration_tekrarlanabilir()
     {
         await HazirlaAsync();
-        var servis = new KategoriServisi(new SqliteKategoriDeposu(Secenekler));
-        var eklenen = await servis.EkleAsync("Staj");
+        var servis = new KategoriServisi(new SqliteKariyerOturumuFabrikasi(Secenekler));
+        var eklenen = await servis.EkleAsync("Araştırma");
         await using (var db = new KariyerDbContext(Secenekler))
         {
             await db.Database.MigrateAsync();
             Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         }
-        var yenidenAcilan = new KategoriServisi(new SqliteKategoriDeposu(Secenekler));
-        var tekKayit = Assert.Single(await yenidenAcilan.ListeleAsync());
+        var yenidenAcilan = new KategoriServisi(new SqliteKariyerOturumuFabrikasi(Secenekler));
+        var tekKayit = Assert.Single(await yenidenAcilan.ListeleAsync(), x => x.Id == eklenen.Id);
         Assert.Equal(eklenen.Id, tekKayit.Id);
-        Assert.Equal("Staj", tekKayit.Ad);
+        Assert.Equal("Araştırma", tekKayit.Ad);
     }
 
     [Theory]
-    [InlineData("Staj", " STAJ ")]
-    [InlineData("İş", "iş")]
-    [InlineData("Eğitim", "EĞİTİM")]
+    [InlineData("Deneme Staj", " DENEME STAJ ")]
+    [InlineData("Deneme İş", "deneme iş")]
+    [InlineData("Deneme Eğitim", "DENEME EĞİTİM")]
     public async Task Tekrar_kayit_farkli_baglantida_da_engellenir(string ilk, string tekrar)
     {
         await HazirlaAsync();
-        await new KategoriServisi(new SqliteKategoriDeposu(Secenekler)).EkleAsync(ilk);
+        await new KategoriServisi(new SqliteKariyerOturumuFabrikasi(Secenekler)).EkleAsync(ilk);
         await Assert.ThrowsAsync<TekrarKayitException>(() =>
-            new KategoriServisi(new SqliteKategoriDeposu(Secenekler)).EkleAsync(tekrar));
-        Assert.Single(await new SqliteKategoriDeposu(Secenekler).ListeleAsync());
+            new KategoriServisi(new SqliteKariyerOturumuFabrikasi(Secenekler)).EkleAsync(tekrar));
+        Assert.Single(await new KategoriServisi(new SqliteKariyerOturumuFabrikasi(Secenekler)).ListeleAsync(), x => x.Ad == ilk);
     }
 
     [Fact]
@@ -66,8 +66,9 @@ public sealed class KategoriTests : IDisposable
         await HazirlaAsync();
         await using var db = new KariyerDbContext(Secenekler);
         var uzunAd = new string('a', 51);
-        await Assert.ThrowsAsync<Microsoft.Data.Sqlite.SqliteException>(() =>
-            db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO Kategoriler (Id, Ad, NormalizeAd) VALUES ({Guid.NewGuid()}, {uzunAd}, {uzunAd})"));
+        var hata = await Assert.ThrowsAsync<Microsoft.Data.Sqlite.SqliteException>(() =>
+            db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO Kategoriler (Id, Ad, NormalizeAd, Surum) VALUES ({Guid.NewGuid()}, {uzunAd}, {uzunAd}, {Guid.NewGuid()})"));
+        Assert.Equal(275, hata.SqliteExtendedErrorCode); // Gerçek CHECK ihlali; başka bir hata değil.
     }
 
     private async Task HazirlaAsync()

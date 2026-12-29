@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "kariyerpusulasi.application": {
+        "type": "Project",
+        "dependencies": {
+          "KariyerPusulasi.Domain": "[1.0.0, )"
+        }
+      },
+      "kariyerpusulasi.domain": {
+        "type": "Project"
+      }
+    }
+  }
+}

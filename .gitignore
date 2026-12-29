@@ -24,4 +24,8 @@ nuget.config
 *.snk
 license*.txt
 **/DevExpress_License.txt
+*.pdf
+*.png
+!docs/images/*.png
+*.zip
 

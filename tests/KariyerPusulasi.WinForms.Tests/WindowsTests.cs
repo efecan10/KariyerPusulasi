@@ -1,0 +1,135 @@
+using System.Collections;
+using UglyToad.PdfPig;
+using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
+using DevExpress.XtraTab;
+using KariyerPusulasi.Infrastructure;
+using KariyerPusulasi.WinForms;
+using Microsoft.EntityFrameworkCore;
+
+namespace KariyerPusulasi.WinForms.Tests;
+
+public sealed class WindowsTests
+{
+    private static Task StaAsync(Func<Task> islem)
+    {
+        var sonuc = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            using var context = new ApplicationContext();
+            using var timer = new System.Windows.Forms.Timer { Interval = 1 };
+            timer.Tick += async (_, _) =>
+            {
+                timer.Stop();
+                try { await islem(); sonuc.SetResult(); }
+                catch (Exception ex) { sonuc.SetException(ex); }
+                finally { context.ExitThread(); }
+            };
+            timer.Start();
+            System.Windows.Forms.Application.Run(context);
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return sonuc.Task.WaitAsync(TimeSpan.FromSeconds(120));
+    }
+
+    [Fact]
+    public Task Demo_ana_ekran_gercek_sqlite_verisine_baglanir() => StaAsync(async () =>
+    {
+        using var alan = new GeciciAlan();
+        var options = SqliteBaglantisi.Secenekler(Path.Combine(alan.Dizin, "demo.db"));
+        await using (var db = new KariyerDbContext(options)) await db.Database.MigrateAsync();
+        var servis = Program.ServisleriOlustur(options);
+        await DemoVerisi.HazirlaAsync(servis);
+        await DemoVerisi.HazirlaAsync(servis);
+        using var form = new AnaForm(servis, demo: true);
+        await form.YenileTumAsync();
+        var tabs = Assert.Single(form.Controls.OfType<XtraTabControl>());
+        Assert.Equal(6, tabs.TabPages.Count);
+        var firsatlar = Assert.Single(tabs.TabPages[0].Controls.OfType<ListePaneli>());
+        Assert.Equal(8, Assert.IsAssignableFrom<IList>(firsatlar.Grid.DataSource).Count);
+        Assert.False(firsatlar.Gorunum.Columns["Surum"].Visible);
+        Assert.Equal(2, (await servis.Ogrenciler.ListeleAsync()).Count);
+        Assert.Equal(4, (await servis.Kategoriler.ListeleAsync()).Count);
+    });
+
+    [Fact]
+    public Task Bos_veritabaninda_ana_ekran_acilir() => StaAsync(async () =>
+    {
+        using var alan = new GeciciAlan();
+        var options = SqliteBaglantisi.Secenekler(Path.Combine(alan.Dizin, "bos.db"));
+        await using (var db = new KariyerDbContext(options)) await db.Database.MigrateAsync();
+        using var form = new AnaForm(Program.ServisleriOlustur(options));
+        await form.YenileTumAsync();
+        Assert.Empty(await Program.ServisleriOlustur(options).Ogrenciler.ListeleAsync());
+    });
+
+    [Fact]
+    public Task Pdf_turkce_icerigi_ve_coklu_sayfalari_korur() => StaAsync(() =>
+    {
+        using var alan = new GeciciAlan();
+        var dosya = Path.Combine(alan.Dizin, "rapor.pdf");
+        var satirlar = Enumerable.Range(1, 90).Select(i => new FirsatRaporSatiri("Eğitim", $"Öğrenci için fırsat {i} - C# uygulama geliştirme atölyesi",
+            "Örnek Öğrenme Merkezi", "Elazığ", "20.02.2027", "https://example.org/kariyer-demo/" + i)).ToList();
+        PdfRaporu.Yaz(satirlar, "Türkçe kariyer raporu", dosya);
+        using var pdf = PdfDocument.Open(dosya);
+        Assert.True(pdf.NumberOfPages >= 2);
+        var metin = string.Join("\n", pdf.GetPages().Select(page => ContentOrderTextExtractor.GetText(page)));
+        Assert.Contains("Türkçe kariyer raporu", metin);
+        Assert.Contains("Elazığ", metin);
+        Assert.Contains("Öğrenci", metin);
+        Assert.Contains("90", metin);
+        var bosluksuz = string.Concat(metin.Where(c => !char.IsWhiteSpace(c)));
+        Assert.Contains("Öğrenciiçinfırsat90-C#uygulamageliştirmeatölyesi", bosluksuz);
+        Assert.Contains("https://example.org/kariyer-demo/90", bosluksuz);
+        Assert.InRange((double)pdf.GetPage(1).Width, 840, 843); // A4 yatay
+        // İsteğe bağlı: testten geçen sentetik raporu yerel teslim çıktısı olarak sakla.
+        var ornekDosya = Environment.GetEnvironmentVariable("KARIYERPUSULASI_ORNEK_PDF");
+        if (!string.IsNullOrWhiteSpace(ornekDosya)) File.Copy(dosya, Path.GetFullPath(ornekDosya), overwrite: true);
+        return Task.CompletedTask;
+    });
+
+    [Fact]
+    public Task Duzenleme_formu_kaydet_dugmesi_servise_ulastirir() => StaAsync(async () =>
+    {
+        using var alan = new GeciciAlan();
+        var options = SqliteBaglantisi.Secenekler(Path.Combine(alan.Dizin, "duzenleme.db"));
+        await using (var db = new KariyerDbContext(options)) await db.Database.MigrateAsync();
+        var servis = Program.ServisleriOlustur(options);
+        using var form = new DuzenlemeFormu("Test kategori ekle");
+        var ad = form.Metin("Kategori adı", "", 50);
+        form.Kaydet(async () => { await servis.Kategoriler.EkleAsync(ad.Text); });
+        var kapandi = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        form.FormClosed += (_, _) => kapandi.TrySetResult();
+        form.Show();
+        ad.Text = "Gönüllülük";
+        var dugme = form.Controls.OfType<FlowLayoutPanel>().SelectMany(x => x.Controls.OfType<DevExpress.XtraEditors.SimpleButton>()).Single(x => x.Text == "Kaydet");
+        dugme.PerformClick();
+        await kapandi.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.Contains(await servis.Kategoriler.ListeleAsync(), x => x.Ad == "Gönüllülük");
+    });
+
+    [Fact]
+    public Task Pdf_bos_sonucu_ve_yanlis_uzantiyi_reddeder() => StaAsync(() =>
+    {
+        using var alan = new GeciciAlan();
+        Assert.Throws<ArgumentException>(() => PdfRaporu.Yaz(Array.Empty<FirsatRaporSatiri>(), "Boş", Path.Combine(alan.Dizin, "bos.pdf")));
+        Assert.Throws<ArgumentException>(() => PdfRaporu.Yaz(new[] { new FirsatRaporSatiri("A", "B", "C", "D", "E", "F") }, "Örnek", Path.Combine(alan.Dizin, "yanlis.txt")));
+        return Task.CompletedTask;
+    });
+
+    private sealed class GeciciAlan : IDisposable
+    {
+        private readonly string _kok = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "KariyerPusulasi-WindowsTests"));
+        public string Dizin { get; }
+        public GeciciAlan()
+        {
+            Dizin = Path.Combine(_kok, Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Dizin);
+        }
+        public void Dispose()
+        {
+            if (!Path.GetFullPath(Dizin).StartsWith(_kok + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException();
+            Directory.Delete(Dizin, true);
+        }
+    }
+}

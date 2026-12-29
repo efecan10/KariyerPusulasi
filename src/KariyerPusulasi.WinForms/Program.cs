@@ -1,6 +1,7 @@
 using KariyerPusulasi.Application;
 using KariyerPusulasi.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace KariyerPusulasi.WinForms;
 
@@ -10,23 +11,37 @@ static class Program
     ///  The main entry point for the application.
     /// </summary>
     [STAThread]
-    static void Main()
+    static int Main(string[] args)
     {
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
         ApplicationConfiguration.Initialize();
         try
         {
-            var options = SqliteBaglantisi.Secenekler(SqliteBaglantisi.VarsayilanDosya);
+            var demo = args.Contains("--demo", StringComparer.OrdinalIgnoreCase);
+            var dosya = demo ? Path.Combine(Path.GetDirectoryName(SqliteBaglantisi.VarsayilanDosya)!, "demo.db") : SqliteBaglantisi.VarsayilanDosya;
+            var options = SqliteBaglantisi.Secenekler(dosya);
             using (var db = new KariyerDbContext(options))
                 db.Database.Migrate();
-            var servis = new KategoriServisi(new SqliteKariyerOturumuFabrikasi(options));
-            System.Windows.Forms.Application.Run(new KategoriForm(servis));
+            var servisler = ServisleriOlustur(options);
+            if (demo) DemoVerisi.HazirlaAsync(servisler).GetAwaiter().GetResult();
+            System.Windows.Forms.Application.Run(new AnaForm(servisler, demo));
+            return 0;
         }
         catch (Exception)
         {
-            MessageBox.Show("Uygulama başlatılamadı. Yerel veri klasörünün yazılabilir olduğunu ve veritabanının kullanılabilir olduğunu kontrol edin.",
+            MessageBox.Show("Uygulama başlatılamadı. DevExpress 26.2 bileşenlerini, yerel veri klasörünün yazma iznini ve veritabanının kullanılabilirliğini kontrol edin.",
                 "KariyerPusulasi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return 1;
         }
     }    
+
+    internal static UygulamaServisleri ServisleriOlustur(DbContextOptions<KariyerDbContext> options)
+    {
+        var fabrika = new SqliteKariyerOturumuFabrikasi(options);
+        return new(new(fabrika), new(fabrika), new(fabrika), new(fabrika),
+            new(fabrika, new MlNetOneriMotoru()), new(fabrika, new KuralTabanliOneriMotoru()));
+    }
 }

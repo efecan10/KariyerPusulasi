@@ -1,15 +1,17 @@
-# Birlikte geliştirme planı
+# 1.0 kapsamı
 
-Tamamlanan başlangıç: bağımsız çözüm, katman referansları ve Kategori ekleme/listeleme–SQLite örneği. Sonraki satırlar plan; tamamlanmış özellik değildir.
+Kullanıcı önce birlikte aşamalı geliştirme, daha sonra kalan işlerin Codex tarafından tamamlanmasını istedi. Kalan kapsam uygulandı; öğrenci tarafından yazılmış gibi sunulmaz.
 
-| Aşama | Kullanıcının katkısı ve karar noktası | Birlikte tamamlanacak çıktı ve kabul ölçütü |
-|---|---|---|
-| 3 — Kategori ve Öğrenci | Önce Kategori.AdDegistir ve örnek testleri incele; kategori güncelleme/silme ve Öğrenci alanlarını kendi denemenle yaz. Numara/e-posta zorunluluğunu seç. | Kategori CRUD, Öğrenci varlığı/servisi, unique numara, migration; geçersiz/tekrar kayıt testleri ve Release derlemesi. |
-| 4 — Fırsat | Staj/burs/iş/eğitim için hayali birer kayıt ve filtre beklentilerini hazırla; kurum/şehir/URL tekrar kuralını seç. | Fırsat CRUD, FK, tarih ve URL doğrulaması, birleşik filtreler, sayfalama; gerçek SQLite testleri. |
-| 5 — Favori ve BaşvuruTakibi | Aynı fırsatın tekrar favoriye alınmasında ve başvuru durumu değişiminde beklediğin davranışı tarif et. | İki ilişki modeli, composite unique indeksler, silme politikası ve durum geçişleri; tekrar kayıt/ilişki/kalıcılık testleri. |
-| 6 — DevExpress UI | Ekran taslağını çiz; renk, tablo kolonları ve gezinmeyi belirle. | Lisanslı yerel DevExpress kurulumu doğrulanarak GridControl filtreleri, editör doğrulaması, ana ekran ve form servis bağlantıları; klavye/erişilebilirlik ve kapat-aç kalıcılık kontrolü. DLL veya lisans depoya kopyalanmaz. |
-| 7 — ML.NET önerileri | Kullanılabilecek izinli/sentetik özellikleri ve öneriden beklenen açıklamayı seç. | Önce kurala dayalı öneri referansı; sonra yeterli veri varsa ML.NET sıralama denemesi. Eğitim/test ayrımı, precision@k ve cold start davranışı ölçülür. Yeterli veri olmadan başarı iddiası yapılmaz. Öğrenci kişisel verisi repoya alınmaz. |
-| 8 — PDF raporu | Rapor kolonlarını ve kişisel bilgi kapsamını belirle. | DevExpress Reporting veya seçilecek PDF kütüphanesiyle filtrelenmiş fırsat/başvuru raporu; Türkçe font, sayfalama, boş sonuç ve dosya yazma hatası kontrolleri. Gerçek raporlar Git dışında tutulur. |
-| 9 — ER/UML ve README | Tasarımla gerçek kodun farklarını incele; kendi kararlarını ve öğrendiklerini yaz. | Gerçek migration'dan ER, sınıf ve kullanım senaryosu UML; README'ye ekran görüntüleri, kurulum, testler, sınırlamalar, sürümler ve AI/öğrenci katkı tablosu. |
+| Kapsam | Tamamlanan çıktı |
+|---|---|
+| Çözüm | Domain, Application, Infrastructure, WinForms ve iki test projesi; .NET 10 sabitlemesi. |
+| CRUD | Kategori/Öğrenci/Fırsat; doğrulama, sürüm kontrolü, unique ve FK kuralları. |
+| Filtreler | Metin/kategori/kurum/şehir/tarih/aktif/favori; SQL sayfalama ve Türkçe normalleştirme. |
+| Favori ve başvuru | Öğrenci/fırsat çiftinde tekrar engeli; listeleme, kaldırma, durum/tarih/not düzenleme ve silme. |
+| DevExpress UI | Altı sekme, aktif öğrenci seçimi, düzenleme formları, hata/silme onayları ve ayrı demo modu. |
+| ML.NET | İçerik benzerliği ve kural tabanlı referans; açıklamalı puanlar, küçük sentetik benchmark. |
+| PDF | Fırsat ve başvuru raporu; Türkçe, uzun metin, tam URL, çoklu sayfa, A4 yatay ve boş sonuç testleri. Deneme filigranı korunur. |
+| Belgeler | README, kurulum, mimari, gerçek ER/UML ve AI katkı kaydı. |
+| Doğrulama | 41 test başarılı; Release derlemesi, model/migration uyumu ve gerçek ekran kontrolü. |
 
-Her aşamada: önce küçük bir kullanıcı denemesi → birlikte kod inceleme → gerekli düzeltme → derleme ve anlamlı testler → sonuçların ASAMALAR.md ve AI_KATKISI.md'ye eklenmesi → yalnızca tamamlanan değişikliklere anlamlı commit. Tarihler veya katkılar uydurulmaz; bitmemiş özellikler tamamlandı diye işaretlenmez.
+Olası sonraki işler istenen yerel kapsamın dışındadır: öğrencinin kod incelemesi/kendi katkıları; deneme süresi sonrası lisans; izinli gerçek verilerle öneri kalitesi ölçümü; ihtiyaç olursa login/rol, çok kurum, sunucu senkronizasyonu, otomatik yedekleme ve ayrı başvuru durum geçmişi tablosu. Lisanslı dağıtım paketi veya imzalı yükleyici hazırlanmadı.

@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <DevExpressRoot Condition="'$(DevExpressRoot)' == ''">$(ProgramW6432)\DevExpress 26.2\Components\Bin\NetCore</DevExpressRoot>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\src\KariyerPusulasi.WinForms\KariyerPusulasi.WinForms.csproj" />
+    <Reference Include="DevExpress.Data.v26.2"><HintPath>$(DevExpressRoot)\DevExpress.Data.v26.2.dll</HintPath></Reference>
+    <Reference Include="DevExpress.Utils.v26.2"><HintPath>$(DevExpressRoot)\DevExpress.Utils.v26.2.dll</HintPath></Reference>
+    <Reference Include="DevExpress.Drawing.v26.2"><HintPath>$(DevExpressRoot)\DevExpress.Drawing.v26.2.dll</HintPath></Reference>
+    <Reference Include="DevExpress.XtraEditors.v26.2"><HintPath>$(DevExpressRoot)\DevExpress.XtraEditors.v26.2.dll</HintPath></Reference>
+    <Reference Include="DevExpress.XtraGrid.v26.2"><HintPath>$(DevExpressRoot)\DevExpress.XtraGrid.v26.2.dll</HintPath></Reference>
+    <Reference Include="DevExpress.Printing.v26.2.Core"><HintPath>$(DevExpressRoot)\DevExpress.Printing.v26.2.Core.dll</HintPath></Reference>
+    <Reference Include="DevExpress.XtraPrinting.v26.2"><HintPath>$(DevExpressRoot)\DevExpress.XtraPrinting.v26.2.dll</HintPath></Reference>
+  </ItemGroup>
+
+</Project>

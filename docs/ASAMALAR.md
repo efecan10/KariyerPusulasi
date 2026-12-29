@@ -42,3 +42,20 @@ Backend testleri: 31 başarılı, 0 başarısız. Release ve model/migration kon
 ## 4 — ML.NET ve kural tabanlı öneriler
 
 İçerik benzerliği, şehir tercihi, aktif/henüz başvurulmamış aday filtreleri ve açıklanabilir puanlar uygulandı. Küçük sentetik benchmark ONERILER.md içinde sınırlamalarıyla kayıtlıdır. Yeniden kullanılan VBuffer tamponlarından kaynaklanan sıralama hatası testlerde yakalanıp kopyalama ile düzeltildi. Test sonucu: 36 başarılı, 0 başarısız. dotnet-ef kontrolündeki ilk `-c Release` kullanımı context adı anlamına geldiğinden `--configuration Release` olarak düzeltildi; şema/model uyumu geçti.
+
+## 5 — DevExpress UI, PDF ve tamamlanan belgeler
+
+Altı sekmeli DevExpress ana ekran, öğrenci/kategori/fırsat düzenleme formları, seçili öğrenciye bağlı favori ve başvuru ekranları, öneri yöntem seçimi ve PDF raporları uygulandı. Normal veri ile ayrı demo.db kullanılır. Baslat.cmd / Demo.cmd girişleri, güncel README ve gerçek ER/UML diyagramları eklendi. Demo ekranında öneriler hesaplanıp grafik tasarım profiline uygun sonuçların üstte olduğu gözlendi. PDF kaydetme akışı gerçek ekran üzerinden çalıştırıldı.
+
+Windows testleri ayrı STA mesaj döngüsüyle çalışır. Kontroller: boş veritabanıyla açılış, demo verisi/altı sekme/grid bağlama, gerçek Kaydet düğmesinin servise ulaşıp kategori kaydetmesi, PDF Türkçe/uzun metin/tam URL/A4 yatay/çoklu sayfa ve boş sonuç/yanlış uzantı. Toplam sonuç **41 başarılı, 0 başarısız**: 36 backend/öneri ve 5 Windows/PDF.
+
+Düzeltmeler:
+
+- Windows test projesi net10.0-windows ve UseWindowsForms ile hedeflendi; başlangıçtaki framework uyuşmazlığı giderildi.
+- PDF'nin görünmeyen grid'inde BindingContext eksikliği, yalnızca bir sayfa/eksik veri üretti. BindingContext ve gerçek DataRowCount doğrulaması eklendi.
+- PDF görsel incelemesinde uzun fırsat başlıkları ve URL'ler kesiliyordu. MemoEdit ve satır sarma eklendi; tam metin testi eklendi ve geçti. A4 için DevExpress DXPaperKind türü kullanıldı.
+- Ürün PDF okuyucusu eklenmedi; bağımsız doğrulama için yalnızca Windows test projesinde PdfPig kullanıldı.
+- İlk Windows çalıştırması DevExpress About deneme bildirimi nedeniyle zaman aşımına uğradı. Standart Close düğmesiyle kapatıldı; deneme davranışı değiştirilmedi. Son çalıştırmada beş Windows testi geçti.
+- Computer Use aracının sahipli düzenleme penceresinde tıklama/odak sınırlaması nedeniyle elle kategori kaydetme kontrolü tamamlanmış sayılmadı. Aynı formun Kaydet düğmesi otomatik STA testinde gerçek servise/SQLite'a bağlanarak doğrulandı. Bu sınır gizlenmedi.
+
+Yerel DevExpress 26.2.3 deneme sürümünün bildirimi 24 Ocak 2027 bitişini gösterdi. Kullanıcı deneme sürümünü kabul etti. PDF'de üreticinin değerlendirme filigranı korunmuştur; kaldırılmadı. Örnek PDF yalnızca sentetik test verileridir ve repo dışındadır. Son PDF Poppler ile görsele çevrilip ilk/son sayfa kontrol edildi; metin kesilmesi giderildi. Ekran görüntüsü yalnızca hayali demo verisidir.

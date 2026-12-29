@@ -1,55 +1,46 @@
-# Mimari ve veri modeli taslağı
+# Uygulanan mimari ve veri modeli
 
-Bu belge hedeftir. Şu an yalnızca Kategori, ekleme/listeleme servisi ve SQLite bağlantısı uygulanmıştır. Diğer modeller, CRUD ve filtreler henüz yazılmadı.
-
-## Katmanlar
+Domain varlık ve değişmez kuralları içerir. Application servisleri, DTO'ları ve oturum/öneri arayüzlerini tanımlar. Infrastructure EF Core, SQLite ve ML.NET uygulamasıdır. WinForms bileşim kökü, DevExpress ekranları ve PDF sunumudur. Domain EF/UI bilmez.
 
 ```mermaid
 flowchart LR
     WinForms --> Application
     WinForms --> Infrastructure
+    Application --> Domain
     Infrastructure --> Application
     Infrastructure --> Domain
-    Application --> Domain
 ```
 
-Domain varlıkları ve değişmez kuralları içerir; EF veya UI bilmez. Application kullanım senaryolarını ve depo arayüzlerini tanımlar. Infrastructure EF Core, migration ve SQLite uygulamasını sağlar. WinForms servisleri oluşturur, kullanıcı girdisini alır ve anlaşılır sonuç gösterir. UI kontrolleri iş mantığına taşınmaz; DbContext form ömrü boyunca açık tutulmaz.
+IKariyerOturumuFabrikasi her kullanım senaryosuna yeni oturum/DbContext verir. Düzenlenecek kayıtlar izlenir; listeler AsNoTracking kullanır. Domain metodu ardından tek KaydetAsync çağrılır, sonra context kapanır. İlk örnekteki dar Kategori deposu bu yapıyla değiştirilmiştir.
 
-## İlişkiler
+## Alanlar ve ilişkiler
 
-```mermaid
-erDiagram
-    Kategori ||--o{ Firsat : siniflandirir
-    Ogrenci ||--o{ Favori : kaydeder
-    Firsat ||--o{ Favori : secilir
-    Ogrenci ||--o{ BasvuruTakibi : basvurur
-    Firsat ||--o{ BasvuruTakibi : izlenir
-```
+Beş ayrı tablo vardır; TPH kullanılmaz. Her varlık Kayit tabanından Guid Id ve Guid Surum alır. UI'nın gönderdiği sürüm önce servis tarafından, okuma-yazma arasındaki yarış da EF concurrency token koşuluyla denetlenir.
 
-| Varlık | Alanlar ve kurallar | İlişki / tekrar engeli |
+| Varlık | Alanlar ve doğrulamalar | İlişki / benzersizlik |
 |---|---|---|
-| Öğrenci (plan) | Guid Id, ad soyad (1–100), öğrenci numarası (1–30), isteğe bağlı e-posta (en çok 254; doluysa biçim kontrolü), bölüm (1–100), sınıf (1–6). Numara trim edilir; kurum kapsamı tek üniversite olarak başlangıç varsayımıdır. Gerçek veri testlerde kullanılmaz. | Normalize öğrenci numarasına unique indeks. Çok üniversite desteğinde kurum + numara birlikte benzersiz olmalı. Favoriler ve başvuru kayıtları 1:N. |
-| Kategori (örnek hazır) | Guid Id, Ad (trim sonrası 1–50), NormalizeAd. İleride Staj, Burs, İş, Eğitim başlangıç verileri migration ile eklenecek. Şu an otomatik başlangıç verisi yok. Türkçe i/ı/İ/I eşdeğer kabul edilir; diğer aksanlar korunur. | NormalizeAd unique; kategori 1:N fırsat. |
-| Fırsat (plan) | Guid Id, KategoriId, başlık (1–150), kurum (1–150), şehir (1–100; uzaktan için açık bir seçenek), açıklama (1–5000), son başvuru tarihi (DateOnly), kaynak bağlantısı (mutlak HTTP/HTTPS, en çok 2048). Yeni kayıtta geçmiş tarih reddedilir; eski kayıtlar tarih geçti diye okunamaz hale getirilmez. Güncellemede tarih değişirse geçmiş tarih kuralı yeniden uygulanır. | Geçerli kategori FK zorunlu. Kaynak URL normalleştirme ve tekrar kuralını birlikte netleştireceğiz: host küçük harf, fragment atma; path/query korunmalı. Aynı kaynağın yeniden eklenmesi unique anahtarla engellenecek. Başlık tek başına benzersiz değildir. |
-| Favori (plan) | Guid Id, OgrenciId, FirsatId, eklenme zamanı (UTC). | İki FK zorunlu; (OgrenciId, FirsatId) unique. Ön sorgu kullanıcıya hızlı geri bildirim verir; veritabanı indeksi yarış durumunu engeller. |
-| BaşvuruTakibi (plan) | Guid Id, OgrenciId, FirsatId, durum enum'u (Hazırlanıyor, Başvuruldu, Görüşme, Kabul, Ret, GeriÇekildi), isteğe bağlı başvuru tarihi, not (en çok 2000), güncelleme zamanı (UTC). Gelecekteki başvuru tarihi reddedilir; durum geçişlerini öğrenciyle birlikte tanımlayacağız. | (OgrenciId, FirsatId) unique; aynı başvurunun durumu güncellenir. Durum geçmişi gerekirse sonradan ayrı tablo eklenir. |
+| Kategori | Ad 1–50, NormalizeAd; trim, Unicode FormC. Türkçe i/ı/İ/I aynı kabul edilir; diğer aksanlar korunur. | NormalizeAd unique. Kategori 1:N Fırsat. Staj/Burs/İş/Eğitim migration'da yoksa eklenir. |
+| Öğrenci | OgrenciNo 1–30; AdSoyad/Bolum 1–100; Sinif 1–6; isteğe bağlı Eposta en çok 254 ve biçim kontrolü; IlgiAlanlari en çok 1000; TercihSehir en çok 100. | NormalizeOgrenciNo unique; tek kurum varsayımı. Öğrenci 1:N Favori/BaşvuruTakibi. |
+| Fırsat | KategoriId zorunlu; Baslik/Kurum 1–150; Sehir 1–100; Aciklama 1–5000; SonBasvuruTarihi DateOnly; KaynakBaglantisi 1–2048, mutlak HTTP/HTTPS, kullanıcı adı/parola içermez. | Kategori FK Restrict. Normalleştirilmiş URL unique. Host küçük harf, varsayılan port/fragment normalleştirilir; path/query harfleri korunur. |
+| Favori | OgrenciId, FirsatId ve UTC eklenme zamanı. Hedef değiştirmek yerine kaldırılıp yeniden eklenir. | İki FK Restrict; (OgrenciId,FirsatId) unique. |
+| BaşvuruTakibi | OgrenciId, FirsatId, Durum enum'u, nullable DateOnly BasvuruTarihi, Notlar en çok 2000, UTC güncellenme zamanı. | İki FK Restrict; (OgrenciId,FirsatId) unique. Aynı başvuru güncellenir. |
 
-Kategori silme, bağlı fırsat varsa Restrict ile engellenecek. Öğrenci ve fırsat silme, favori/başvuru bağı varsa ilk sürümde Restrict ile engellenecek; kullanıcıya bağımlılıklar açıklanacak. Kişisel veri silme süreci ileride ayrı, açık bir kullanım senaryosu olarak tasarlanacak. Gizli cascade ile başvuru geçmişi kaybedilmeyecek.
+Yeni fırsatta geçmiş son tarih reddedilir. Süresi geçmiş kayıtlar okunur ve aynı tarihle düzenlenebilir; tarih değiştirilirse yeni tarih geçmiş olamaz. Süresi geçmiş fırsata yeni başvuru takibi başlatılamaz.
 
-## Doğrulama ve sorgular
+Başvuru Hazırlanıyor olarak başlar. Geçişler: Hazırlanıyor → Başvuruldu/GeriÇekildi; Başvuruldu → Görüşme/Kabul/Ret/GeriÇekildi; Görüşme → Kabul/Ret/GeriÇekildi. Son durumlarda yalnızca aynı durumda tarih/not düzenlenebilir. Başvuruldu/Görüşme/Kabul/Ret için tarih zorunlu; gelecekteki tarih reddedilir.
 
-UI hızlı geri bildirim verir; Domain zorunlu alan/uzunluk/biçim kurallarını uygular; Application ilişkili kaydın varlığı ve iş akışını denetler. Veritabanı NOT NULL, CHECK, FK ve unique indekslerle son güvenceyi sağlar. SQLite uzunluk sınırını HasMaxLength ile uygulamaz; Kategori için gerçek CHECK eklendi. NormalizeAd uygulama tarafından üretilir; dışarıdan keyfi SQL yazma desteklenen bir kullanım değildir.
+Domain güncelleme metotları tüm yeni değerleri doğruladıktan sonra alanları değiştirir. Hatalı giriş nesneyi yarım güncellemez. Set alanları private/protected'tır.
 
-Fırsat CRUD kullanım senaryoları ayrı servis metotları olacak. Listelemede kategori, kurum, şehir, son tarih, aktif/süresi geçmiş ve metin araması birlikte uygulanacak; sabit sıralama ve sayfalama kullanılacak. SQLite Türkçe büyük/küçük harf araması sınırlı olduğundan arama normalleştirme alanları ve Türkçe testler birlikte yazılacak. Ekleme/güncelleme tek SaveChanges işlemiyle atomik olacak. Eşzamanlı güncellemelerde kayıp değişiklikleri engellemek için uygulama tarafından üretilen sürüm alanı planlanacak; SQLite rowversion üretmez.
+## SQLite ve sorgular
 
-## Örneğin çalışma yolu
+NOT NULL, uzunluk/sınıf/durum CHECK, FK ve unique indeksler migration kaynaklarındadır. SQLite HasMaxLength'i tek başına uygulamadığından CHECK eklenmiştir. Türkçe arama alanları uygulama tarafından üretilir; keyfi dış SQL yazımı desteklenmez.
 
-`KategoriForm → KategoriServisi → IKategoriDeposu → SqliteKategoriDeposu → KariyerDbContext → SQLite`.
+Bağlı fırsatı olan kategori; bağlı favori/başvurusu olan öğrenci veya fırsat silinemez. Gizli cascade yoktur. Silme sürüm kontrolünden geçer. Unique ihlali TekrarKayitException, FK/Restrict ihlali BagliKayitException, eşzamanlı yazma EszamanlilikException olarak uygulamaya çevrilir.
 
-Her işlem yeni DbContext açıp kapatır. Kaydetme sırasında unique ihlali Application'daki TekrarKayitException'a çevrilir. Listeler AsNoTracking ile okunur. Açılışta Migrate uygulanır; EnsureCreated kullanılmaz. Migration kaynak kodu repodadır, gerçek veritabanı değildir. Varsayılan dosya `%LOCALAPPDATA%\KariyerPusulasi\kariyer.db` konumundadır. SQLite dosyası bu örnekte şifrelenmez; Windows hesabı/dosya izinleriyle korunur. Gerçek öğrenci verisi kullanımından önce erişim ve yedekleme tasarımı tamamlanmalı.
+Fırsat filtreleri SQL'de birlikte uygulanır; Count ve Skip/Take kullanılır. Sıralama son tarih, başlık ve Id'dir. Sayfa boyutu 1–200, UI'da 50'dir. Projeksiyon kategori adını ve seçili öğrencinin favori/başvuru bayraklarını içerir. ML.NET/kural motoru aktif ve henüz takibe alınmamış ilk 1000 adayı değerlendirir; hesaplama UI iş parçacığı dışında yapılır.
 
-## Başvuru kaynakları
+PDF, özel rapor DTO'larını DevExpress PrintingSystem ile aktarır. Teknik kimlikler, öğrenci numarası ve e-posta dışa verilmez; başvuru notları dahil olabilir. Boş sonuç/yanlış uzantı/yazma hatası bildirilir. Önce geçici dosya üretilir ve PDF imzası doğrulanır, sonra hedefe taşınır.
 
-- [Microsoft EF Core SQLite sağlayıcısı](https://learn.microsoft.com/en-us/ef/core/providers/sqlite)
-- [SQLite sağlayıcı sınırlamaları](https://learn.microsoft.com/en-us/ef/core/providers/sqlite/limitations)
-- [.NET global.json ve yerel SDK yolları](https://learn.microsoft.com/en-us/dotnet/core/tools/global-json)
+Normal dosya `%LOCALAPPDATA%\KariyerPusulasi\kariyer.db`, demo ayrı `demo.db` dosyasıdır. Migrate kullanılır; EnsureCreated kullanılmaz. Eski Kategori örneğinden yükseltme mevcut kayıtları korur. SQLite şifrelenmez; tek Windows hesabında yerel kullanım hedeflenir.
+
+Kaynaklar: [EF Core SQLite](https://learn.microsoft.com/en-us/ef/core/providers/sqlite), [SQLite sınırlamaları](https://learn.microsoft.com/en-us/ef/core/providers/sqlite/limitations), [DevExpress PDF](https://docs.devexpress.com/WindowsForms/DevExpress.XtraGrid.GridControl.ExportToPdf(System.String)).

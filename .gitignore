@@ -25,6 +25,7 @@ nuget.config
 license*.txt
 **/DevExpress_License.txt
 *.pdf
+!docs/sunum/*.pdf
 *.png
 !docs/images/*.png
 *.zip

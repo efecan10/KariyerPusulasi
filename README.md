@@ -1,5 +1,9 @@
 # KariyerPusulasi · Öğrenci
 
+**Proje sunumu:** [PowerPoint indir](docs/sunum/KariyerPusulasi-Proje-Sunumu.pptx) · [PDF görüntüle](docs/sunum/KariyerPusulasi-Proje-Sunumu.pdf) · [İçerik ve kullanım](docs/sunum/README.md)
+
+24 slayt: amaç ve kapsam, katmanlar, NTP kavramları, UML/ER diyagramları, öğrenci/yönetim ekranları, yerel AI, PDF raporlama ve doğrulama. Depo kullanıcı isteğiyle herkese açıktır.
+
 C# Windows Forms, DevExpress 26.2, .NET 10, EF Core ve SQLite ile öğrencilerin fırsat keşfettiği masaüstü uygulaması. **1.1 sürümünün varsayılan ekranı öğrenci portalıdır.** Önceki kayıt yönetimi ayrı bir yerel girişe taşınmıştır.
 
 ## Öğrenci deneyimi

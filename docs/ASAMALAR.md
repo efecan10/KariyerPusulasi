@@ -81,3 +81,11 @@ Release derlemesi 0 hata ve 0 uyarı. Son kontrol 45 backend + 8 Windows/PDF olm
 1.1.0 çalıştırılabilir dağıtımı kaynak deposunun dışında ayrı outputs klasörüne yayınlanır; DLL'ler EXE'nin yanında tutulmalıdır. DevExpress deneme bildirimi ve PDF değerlendirme filigranı korunur. Kod/test/belge üretiminde AI katkısı AI_KATKISI.md içinde açıkça belirtilir.
 
 Son görsel kontrolde başlık etiketinin hesap düğmesinin üzerine büyüyebildiği görüldü. Başlığın genişliği hesap paneline göre sınırlandı; panel öne alındı. Ekran testine örtüşmeme kontrolü eklendi. Yeni öğrenci ekranı görüntüleri kaydedilmedi; README'de bulunmayan görüntü bağlantıları bırakılmadı.
+
+## 8 — Ayrı yönetim paneli ve EXE
+
+Kullanıcının acil yönetim paneli talebiyle mevcut CRUD ekranı Genel Bakış ve sol menü ile düzenlendi. Toplam/aktif fırsat, öğrenci ve kategori özetleri; yeni kayıt ve idempotent örnek fırsat kısayolları eklendi. Ayrı KariyerPusulasi.Yonetim WinExe projesi ortak WinForms başlangıcını --yonetim ile çağırır. Şema değiştirilmedi. Öğrenci uygulaması varsayılan girişini korur.
+
+İlk gezinme testinde görünmeyen formun düğmesi PerformClick ile işlemiyordu. Test gerçek formu gösterip yüklenmenin bitmesini bekleyecek şekilde düzeltildi. Görsel kontrolde sol menünün içerik üzerine gelmesi Dock sırası düzeltilerek giderildi ve örtüşmeme kontrolü eklendi. SQLite üzerinde yönetimden ekleme/güncellemenin ayrı öğrenci servisine yansıması doğrulandı. Son kontrol 45 backend + 9 Windows/PDF olmak üzere 54 test, Release derlemesi 0 hata/0 uyarı.
+
+Bu, aynı Windows kullanıcısının yerel kataloğunu yöneten bir uygulamadır. Sunucu yönetici yetkisi veya yönetici parola akışı eklenmedi. Veritabanı/kişisel veriler ve dağıtım DLL'leri kaynak deposuna girmez. DevExpress deneme davranışı korunur.

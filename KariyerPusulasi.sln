@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KariyerPusulasi.Tests", "te
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KariyerPusulasi.WinForms.Tests", "tests\KariyerPusulasi.WinForms.Tests\KariyerPusulasi.WinForms.Tests.csproj", "{84B26445-F939-4804-A6BA-CC6D59C8D73D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KariyerPusulasi.Yonetim", "src\KariyerPusulasi.Yonetim\KariyerPusulasi.Yonetim.csproj", "{6607070A-FB80-45B7-91A5-FCA76A817650}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -101,6 +103,18 @@ Global
 		{84B26445-F939-4804-A6BA-CC6D59C8D73D}.Release|x64.Build.0 = Release|Any CPU
 		{84B26445-F939-4804-A6BA-CC6D59C8D73D}.Release|x86.ActiveCfg = Release|Any CPU
 		{84B26445-F939-4804-A6BA-CC6D59C8D73D}.Release|x86.Build.0 = Release|Any CPU
+		{6607070A-FB80-45B7-91A5-FCA76A817650}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6607070A-FB80-45B7-91A5-FCA76A817650}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6607070A-FB80-45B7-91A5-FCA76A817650}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{6607070A-FB80-45B7-91A5-FCA76A817650}.Debug|x64.Build.0 = Debug|Any CPU
+		{6607070A-FB80-45B7-91A5-FCA76A817650}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6607070A-FB80-45B7-91A5-FCA76A817650}.Debug|x86.Build.0 = Debug|Any CPU
+		{6607070A-FB80-45B7-91A5-FCA76A817650}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6607070A-FB80-45B7-91A5-FCA76A817650}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6607070A-FB80-45B7-91A5-FCA76A817650}.Release|x64.ActiveCfg = Release|Any CPU
+		{6607070A-FB80-45B7-91A5-FCA76A817650}.Release|x64.Build.0 = Release|Any CPU
+		{6607070A-FB80-45B7-91A5-FCA76A817650}.Release|x86.ActiveCfg = Release|Any CPU
+		{6607070A-FB80-45B7-91A5-FCA76A817650}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -112,5 +126,6 @@ Global
 		{726C3E52-88F2-41CC-A90B-65A976A758F1} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{3C94107A-ECF7-454E-B995-9BCA9F24D2F7} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{84B26445-F939-4804-A6BA-CC6D59C8D73D} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{6607070A-FB80-45B7-91A5-FCA76A817650} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

@@ -33,13 +33,14 @@ internal sealed partial class AnaForm : XtraForm
     public AnaForm(UygulamaServisleri servis, bool demo = false)
     {
         _servis = servis;
-        Text = "KariyerPusulasi — Yerel katalog yönetimi" + (demo ? " (demo)" : "");
+        Text = "KariyerPusulası · Yönetim Paneli" + (demo ? " — Demo" : "");
         ClientSize = new Size(1380, 860);
         MinimumSize = new Size(1080, 700);
         StartPosition = FormStartPosition.CenterScreen;
         KeyPreview = true;
+        Font = OgrenciTema.YaziTipi();
         var baslik = new Panel { Dock = DockStyle.Top, Height = 126, Padding = new Padding(14), BackColor = Color.FromArgb(24, 43, 67) };
-        var marka = new LabelControl { Text = "KariyerPusulasi", Dock = DockStyle.Top, Height = 38, AutoSizeMode = LabelAutoSizeMode.None };
+        var marka = new LabelControl { Text = "KariyerPusulası  /  Yönetim Paneli", Dock = DockStyle.Top, Height = 44, AutoSizeMode = LabelAutoSizeMode.None };
         marka.Appearance.Font = new Font("Segoe UI", 22, FontStyle.Bold);
         marka.Appearance.ForeColor = Color.White;
         var ustSatir = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 46, WrapContents = false };
@@ -57,10 +58,11 @@ internal sealed partial class AnaForm : XtraForm
             if (string.Equals(Path.GetFileNameWithoutExtension(Environment.ProcessPath), "dotnet", StringComparison.OrdinalIgnoreCase))
                 baslangic.ArgumentList.Add(typeof(Program).Assembly.Location);
             baslangic.ArgumentList.Add("--demo");
+            baslangic.ArgumentList.Add("--yonetim");
             System.Diagnostics.Process.Start(baslangic);
         }));
         ustSatir.Controls.Add(ArayuzAraclari.Dugme("Hakkında", (_, _) => XtraMessageBox.Show(this,
-            "KariyerPusulasi 1.0\nÖğrenci kariyer ve başvuru takibi.\n\nGeliştirme: Efecan Ön al ile OpenAI Codex (AI yardımı).\nKalan kapsam kullanıcı talebiyle Codex tarafından uygulanmıştır.\n\nBaşvuru takibi kurum sitesine otomatik başvuru göndermez.\nÖneri puanları kabul olasılığı değildir.", "Hakkında")));
+            "KariyerPusulası Yönetim 1.2\nYerel kariyer kataloğu yönetimi.\n\nGeliştirme: Efecan Ön al ile OpenAI Codex (AI yardımı).\n\nÖğrenci uygulamasıyla aynı yerel veritabanını kullanır.\nWindows dosya izinlerine dayanır; sunucu yönetici girişi değildir.", "Hakkında")));
         _ozet.Width = 450;
         _ozet.Height = 32;
         _ozet.Appearance.ForeColor = Color.FromArgb(206, 220, 234);
@@ -79,6 +81,7 @@ internal sealed partial class AnaForm : XtraForm
         FirsatArayuzunuKur();
         KayitArayuzunuKur();
         EtkilesimArayuzunuKur();
+        YonetimOzetiniKur();
         _aktifOgrenci.EditValueChanged += async (_, _) =>
         {
             if (!_secimYukleniyor) await CalistirAsync(YenileOgrenciBaglantilariAsync);
@@ -135,6 +138,7 @@ internal sealed partial class AnaForm : XtraForm
         }
         finally { _secimYukleniyor = false; }
         await YenileOgrenciBaglantilariAsync();
+        await YonetimOzetiniYenileAsync();
         _ozet.Text = $"{_ogrenciler.Count} öğrenci · {_kategoriler.Count} kategori";
         if (_ogrenciler.Count == 0) _durum.Text = "Başlamak için Öğrenciler sekmesinden bir öğrenci ekleyin.";
     }

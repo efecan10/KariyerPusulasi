@@ -67,7 +67,7 @@ Veritabanı, raporlar, anahtar/parola, lisans, SDK ve derleme çıktıları Git 
 
 ## Doğrulama ve belgeler
 
-**53 test geçti:** 45 backend/öneri/hesap/Ollama + 8 Windows/PDF. Testler mevcut CRUD/FK/concurrency/migration/PDF kurallarına ek olarak parola/kilit/çıkış, hesap sahipliği, öğrenci kart araması ve favorileri, Pusula AI yanıtının ekranda akmasını kapsar. Kurulu Qwen3 ile gerçek bir genel staj sorusuna Türkçe yanıt da alındı; kullanıcı bilgisi gönderilmedi.
+**54 test geçti:** 45 backend/öneri/hesap/Ollama + 9 Windows/PDF. Testler mevcut CRUD/FK/concurrency/migration/PDF kurallarına ek olarak parola/kilit/çıkış, hesap sahipliği, öğrenci kart araması ve favorileri, Pusula AI yanıtının ekranda akmasını kapsar. Kurulu Qwen3 ile gerçek bir genel staj sorusuna Türkçe yanıt da alındı; kullanıcı bilgisi gönderilmedi.
 
 - [Mimari ve doğrulamalar](docs/MIMARI.md)
 - [ER/UML ve durum diyagramları](docs/DIYAGRAMLAR.md)
@@ -80,3 +80,10 @@ Veritabanı, raporlar, anahtar/parola, lisans, SDK ve derleme çıktıları Git 
 Kapsam, teknoloji ve öğrenci odaklı yön kullanıcı tarafından belirlenmiştir. Uygulama kodu, testler ve belgeler OpenAI Codex katkısıyla üretilmiştir. Öğrencinin tek başına yazdığı iddia edilmez; öğrenci kod incelemesi henüz tamamlanmamıştır.
 
 Normal kataloğa örnek fırsat ekleme: `OrnekleriEkle.cmd` her kategoriden ikişer olmak üzere 8 hayali fırsat ekler. Öğrenci/hesap oluşturmaz ve mevcut kayıtları değiştirmez. Kaynak bağlantısına göre tekrarları atlar. Kartta “Örnek fırsat”, açıklamada “Gerçek ilan değildir” gösterilir. Bu bilgisayarın normal kataloğuna kullanıcı isteğiyle eklendi. Yayınlanmış EXE'de `--ornekleri-ekle`, yalnızca hazırlayıp çıkmak için ayrıca `--hazirla-ve-cik` kullanılabilir.
+
+## Ayrı yönetim uygulaması (1.2)
+
+KariyerPusulasi.Yonetim.exe doğrudan Yönetim Paneli'ni açar. Genel Bakış ekranı toplam/aktif fırsat, öğrenci ve kategori sayılarını gösterir. Sol menüden Fırsatlar, Öğrenciler, Kategoriler, Favoriler, Başvurular ve Öneriler açılır. Yeni fırsat/kategori/öğrenci ve tekrarları atlayan örnek fırsat ekleme kısayolları bulunur. CRUD ve PDF işlemleri mevcut servisleri kullanır. Normal mod öğrenci uygulamasıyla aynı kariyer.db dosyasını, --demo ayrı demo.db dosyasını kullanır. Öğrenci ekranında yeniden keşfetme/yenileme güncel kataloğu okur.
+
+Kaynak üzerinden: `dotnet run --project src/KariyerPusulasi.Yonetim -c Release`.
+Yönetim, Windows dosya izinlerine dayanan yerel bakım aracıdır. Ayrı bir yönetici parolası, sunucu rolü veya uzaktan yönetim sistemi eklenmedi.

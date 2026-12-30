@@ -12,7 +12,7 @@ static class Program
     ///  The main entry point for the application.
     /// </summary>
     [STAThread]
-    static int Main(string[] args)
+    internal static int Main(string[] args)
     {
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.

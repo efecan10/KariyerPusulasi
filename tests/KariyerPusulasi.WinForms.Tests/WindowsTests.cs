@@ -47,12 +47,42 @@ public sealed class WindowsTests
         using var form = new AnaForm(servis, demo: true);
         await form.YenileTumAsync();
         var tabs = Assert.Single(form.Controls.OfType<XtraTabControl>());
-        Assert.Equal(6, tabs.TabPages.Count);
+        Assert.Equal(7, tabs.TabPages.Count);
+        Assert.Equal("Genel Bakış", tabs.SelectedTabPage.Text);
+        Assert.Contains("8 fırsat", form.YonetimOzeti);
+        form.Show();
+        await BekleAsync(() => !form.YonetimYukleniyor);
+        var menu = Assert.Single(form.Controls.OfType<FlowLayoutPanel>(), x => x.Name == "yonetim-menu");
+        Assert.True(tabs.Left >= menu.Right, "Sol menü içerik alanını örtmemelidir.");
+        Assert.Single(AltKontroller(form).OfType<SimpleButton>(), x => x.Text == "Fırsatlar").PerformClick();
+        Assert.Equal("Fırsatlar", tabs.SelectedTabPage.Text);
         var firsatlar = Assert.Single(tabs.TabPages[0].Controls.OfType<ListePaneli>());
         Assert.Equal(8, Assert.IsAssignableFrom<IList>(firsatlar.Grid.DataSource).Count);
         Assert.False(firsatlar.Gorunum.Columns["Surum"].Visible);
         Assert.Equal(2, (await servis.Ogrenciler.ListeleAsync()).Count);
         Assert.Equal(4, (await servis.Kategoriler.ListeleAsync()).Count);
+    });
+
+    [Fact]
+    public Task Yonetim_ozeti_ve_ogrenci_katalogu_ayni_veriyi_gosterir() => StaAsync(async () =>
+    {
+        using var alan = new GeciciAlan();
+        var options = SqliteBaglantisi.Secenekler(Path.Combine(alan.Dizin, "ortak.db"));
+        await using (var db = new KariyerDbContext(options)) await db.Database.MigrateAsync();
+        var yonetimServisi = Program.ServisleriOlustur(options);
+        using var form = new AnaForm(yonetimServisi);
+        await form.YenileTumAsync();
+        Assert.Contains("0 fırsat", form.YonetimOzeti);
+        var kategori = (await yonetimServisi.Kategoriler.ListeleAsync()).First();
+        var kayit = await yonetimServisi.Firsatlar.EkleAsync(new(kategori.Id, "Ortak katalog ilanı", "Örnek kurum", "Uzaktan", "Yönetimden eklenen örnek",
+            DateOnly.FromDateTime(DateTime.Today).AddDays(30), "https://example.org/ortak-katalog"));
+        await form.YenileTumAsync();
+        Assert.Contains("1 fırsat", form.YonetimOzeti);
+        var ogrenciServisi = Program.ServisleriOlustur(options);
+        Assert.Equal(kayit.Id, Assert.Single((await ogrenciServisi.Firsatlar.AraAsync(new())).Kayitlar).Id);
+        await yonetimServisi.Firsatlar.GuncelleAsync(kayit.Id, kayit.Surum,
+            new(kategori.Id, "Güncel ilan", "Örnek kurum", "Ankara", "Güncel açıklama", kayit.SonBasvuruTarihi, kayit.KaynakBaglantisi));
+        Assert.Equal("Güncel ilan", (await ogrenciServisi.Firsatlar.GetirAsync(kayit.Id)).Baslik);
     });
 
     [Fact]

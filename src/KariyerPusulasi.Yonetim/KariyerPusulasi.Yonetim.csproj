@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>1.2.0</Version>
+    <Product>KariyerPusulası Yönetim</Product>
+    <Description>Yerel öğrenci kariyer kataloğu yönetim paneli.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\KariyerPusulasi.WinForms\KariyerPusulasi.WinForms.csproj" />
+  </ItemGroup>
+</Project>
